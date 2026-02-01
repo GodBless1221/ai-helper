@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlanAI — Умный планировщик дня</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #0a0a0a;
+            --blue: #2563eb;
+            --blue-hover: #1d4ed8;
+            --gray: #6b7280;
+            --light: #f8fafc;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 18px;
+            line-height: 1.6;
+            color: var(--black);
+            background-color: var(--white);
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 120px 0 80px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 24px;
+            color: var(--black);
+        }
+
+        .hero p {
+            font-size: 20px;
+            color: var(--gray);
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 16px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: var(--blue);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--blue-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: var(--light);
+            color: var(--black);
+        }
+
+        .btn-secondary:hover {
+            background-color: #e2e8f0;
+            transform: translateY(-2px);
+        }
+
+        /* How It Works Section - Interactive Demo */
+        .how-it-works {
+            padding: 80px 0;
+            background-color: var(--light);
+        }
+
+        .how-it-works h2 {
+            font-size: 24px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .how-it-works .subtitle {
+            text-align: center;
+            color: var(--gray);
+            font-size: 16px;
+            margin-bottom: 48px;
+        }
+
+        .demo-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .demo-panel {
+            background-color: var(--white);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .demo-panel-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .demo-panel-icon {
+            width: 32px;
+            height: 32px;
+            background-color: var(--blue);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .demo-panel-title {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .task-input-area {
+            width: 100%;
+            min-height: 180px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 12px;
+            font-family: inherit;
+            font-size: 14px;
+            line-height: 1.8;
+            resize: none;
+            transition: border-color 0.2s;
+        }
+
+        .task-input-area:focus {
+            outline: none;
+            border-color: var(--blue);
+        }
+
+        .task-input-area::placeholder {
+            color: #9ca3af;
+        }
+
+        .demo-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .demo-btn {
+            flex: 1;
+            padding: 14px;
+            background-color: var(--blue);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .demo-btn:hover {
+            background-color: var(--blue-hover);
+        }
+
+        .demo-btn:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .demo-btn-reset {
+            background-color: var(--white);
+            color: var(--gray);
+            border: 2px solid #e5e7eb;
+            display: none;
+        }
+
+        .demo-btn-reset:hover {
+            background-color: var(--light);
+            border-color: #d1d5db;
+            color: var(--black);
+        }
+
+        .demo-btn-reset.visible {
+            display: block;
+        }
+
+        .demo-btn.loading {
+            position: relative;
+            color: transparent;
+        }
+
+        .demo-btn.loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            margin: -10px 0 0 -10px;
+            border: 2px solid var(--white);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .result-panel {
+            min-height: 280px;
+        }
+
+        .result-empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 200px;
+            color: var(--gray);
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .result-empty-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        .schedule-list {
+            display: none;
+        }
+
+        .schedule-list.active {
+            display: block;
+        }
+
+        .schedule-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            background-color: var(--light);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            align-items: flex-start;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .schedule-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .schedule-time {
+            font-weight: 600;
+            color: var(--blue);
+            white-space: nowrap;
+            font-size: 12px;
+            min-width: 48px;
+        }
+
+        .schedule-content {
+            flex: 1;
+        }
+
+        .schedule-task-name {
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .schedule-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 11px;
+            color: var(--gray);
+        }
+
+        .priority-badge {
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .priority-high {
+            background-color: #fee2e2;
+            color: #dc2626;
+        }
+
+        .priority-medium {
+            background-color: #fef3c7;
+            color: #d97706;
+        }
+
+        .priority-low {
+            background-color: #dbeafe;
+            color: var(--blue);
+        }
+
+        .demo-hint {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 13px;
+            color: var(--gray);
+        }
+
+        /* Features Section */
+        .features {
+            padding: 80px 0;
+            background-color: var(--light);
+        }
+
+        .features h2 {
+            font-size: 24px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+        }
+
+        .feature-card {
+            background-color: var(--white);
+            padding: 32px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            background-color: var(--blue);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 24px;
+        }
+
+        .feature-card h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .feature-card p {
+            font-size: 14px;
+            color: var(--gray);
+            line-height: 1.5;
+        }
+
+        /* Pricing Section */
+        .pricing {
+            padding: 80px 0;
+        }
+
+        .pricing h2 {
+            font-size: 24px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 32px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .pricing-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 40px 32px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .pricing-card:hover {
+            border-color: var(--blue);
+            background-color: #eff6ff;
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(37, 99, 235, 0.15);
+        }
+
+        .pricing-card:hover h3,
+        .pricing-card:hover .price {
+            color: var(--blue);
+        }
+
+        .pricing-card.featured {
+            border-color: var(--blue);
+            position: relative;
+        }
+
+        .pricing-card.featured:hover {
+            background-color: var(--blue);
+        }
+
+        .pricing-card.featured:hover h3,
+        .pricing-card.featured:hover .price,
+        .pricing-card.featured:hover li {
+            color: var(--white);
+        }
+
+        .pricing-card.featured:hover .price span {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .pricing-card.featured:hover li::before {
+            color: var(--white);
+        }
+
+        .pricing-card.featured:hover li {
+            border-bottom-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .pricing-card.featured:hover .btn-primary {
+            background-color: var(--white);
+            color: var(--blue);
+        }
+
+        .pricing-card.featured::before {
+            content: 'Популярный';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--blue);
+            color: var(--white);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 4px;
+        }
+
+        .pricing-card h3 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .pricing-card .price {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 24px;
+        }
+
+        .pricing-card .price span {
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--gray);
+        }
+
+        .pricing-card ul {
+            list-style: none;
+            margin-bottom: 32px;
+            text-align: left;
+        }
+
+        .pricing-card li {
+            font-size: 14px;
+            padding: 8px 0;
+            border-bottom: 1px solid #f3f4f6;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pricing-card li::before {
+            content: '✓';
+            color: var(--blue);
+            font-weight: 600;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 40px 0;
+            border-top: 1px solid #e5e7eb;
+            text-align: center;
+        }
+
+        .footer-brand {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .footer p {
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero {
+                padding: 80px 0 60px;
+            }
+
+            .hero h1 {
+                font-size: 36px;
+            }
+
+            .hero p {
+                font-size: 18px;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .demo-container {
+                grid-template-columns: 1fr;
+            }
+
+            .task-input-area {
+                min-height: 140px;
+            }
+
+            .result-panel {
+                min-height: auto;
+            }
+
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero {
+                padding: 60px 0 40px;
+            }
+
+            .hero h1 {
+                font-size: 28px;
+            }
+
+            .how-it-works,
+            .features,
+            .pricing {
+                padding: 60px 0;
+            }
+
+            .feature-card,
+            .pricing-card {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1>Идеальный план дня<br>за несколько секунд</h1>
+            <p>AI анализирует ваши задачи, расставляет приоритеты и создаёт оптимальное расписание с учётом вашей продуктивности</p>
+            <a href="#" class="btn btn-primary">Попробовать бесплатно</a>
+        </div>
+    </section>
+
+    <!-- How It Works Section - Interactive Demo -->
+    <section class="how-it-works">
+        <div class="container">
+            <h2>Попробуйте прямо сейчас</h2>
+            <p class="subtitle">Введите свои задачи на день и посмотрите, как AI создаст оптимальный план</p>
+
+            <div class="demo-container">
+                <div class="demo-panel">
+                    <div class="demo-panel-header">
+                        <div class="demo-panel-icon">📝</div>
+                        <span class="demo-panel-title">Ваши задачи</span>
+                    </div>
+                    <textarea
+                        class="task-input-area"
+                        id="taskInput"
+                        placeholder="Введите задачи, каждую с новой строки:
+
+Подготовить презентацию
+Созвон с командой в 11:00
+Ответить на письма
+Тренировка
+Прочитать статью"></textarea>
+                    <div class="demo-buttons">
+                        <button class="demo-btn" id="generateBtn">Создать план дня</button>
+                        <button class="demo-btn demo-btn-reset" id="resetBtn">Начать заново</button>
+                    </div>
+                </div>
+
+                <div class="demo-panel result-panel">
+                    <div class="demo-panel-header">
+                        <div class="demo-panel-icon">📅</div>
+                        <span class="demo-panel-title">Ваш план на день</span>
+                    </div>
+
+                    <div class="result-empty" id="resultEmpty">
+                        <div class="result-empty-icon">✨</div>
+                        <div>Здесь появится ваш<br>оптимизированный план</div>
+                    </div>
+
+                    <div class="schedule-list" id="scheduleList"></div>
+                </div>
+            </div>
+
+            <p class="demo-hint">Это демо-версия. В полном приложении AI учитывает больше факторов.</p>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="container">
+            <h2>Почему PlanAI</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Автоматические приоритеты</h3>
+                    <p>AI определяет важность задач на основе дедлайнов, зависимостей и ваших целей</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⏰</div>
+                    <h3>Умное распределение времени</h3>
+                    <p>Алгоритм учитывает вашу энергию в течение дня и подбирает оптимальные слоты</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Готовый план за секунды</h3>
+                    <p>Добавьте задачи — получите структурированный план с реалистичными оценками</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section class="pricing">
+        <div class="container">
+            <h2>Тарифы</h2>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <h3>Free</h3>
+                    <div class="price">0 ₽ <span>/ месяц</span></div>
+                    <ul>
+                        <li>До 10 задач в день</li>
+                        <li>Базовое планирование</li>
+                        <li>Синхронизация с календарём</li>
+                        <li>Email-напоминания</li>
+                    </ul>
+                    <a href="#" class="btn btn-secondary">Начать</a>
+                </div>
+                <div class="pricing-card featured">
+                    <h3>Pro</h3>
+                    <div class="price">499 ₽ <span>/ месяц</span></div>
+                    <ul>
+                        <li>Безлимитные задачи</li>
+                        <li>Продвинутый AI-анализ</li>
+                        <li>Интеграции (Notion, Todoist)</li>
+                        <li>Аналитика продуктивности</li>
+                    </ul>
+                    <a href="#" class="btn btn-primary">Оформить</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-brand">PlanAI</div>
+            <p>&copy; 2026 PlanAI. Все права защищены.</p>
+        </div>
+    </footer>
+    <script>
+        const taskInput = document.getElementById('taskInput');
+        const generateBtn = document.getElementById('generateBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const resultEmpty = document.getElementById('resultEmpty');
+        const scheduleList = document.getElementById('scheduleList');
+
+        // Ключевые слова для определения приоритета
+        const highPriorityKeywords = ['срочно', 'важно', 'дедлайн', 'встреча', 'созвон', 'презентация', 'отчёт', 'отчет', 'клиент'];
+        const lowPriorityKeywords = ['почитать', 'прочитать', 'посмотреть', 'тренировка', 'отдых', 'перерыв', 'статья'];
+
+        // Оценка времени выполнения по ключевым словам
+        const durationKeywords = {
+            'презентация': 120,
+            'отчёт': 90,
+            'отчет': 90,
+            'встреча': 60,
+            'созвон': 45,
+            'письма': 30,
+            'почта': 30,
+            'тренировка': 60,
+            'статья': 30,
+            'документ': 45
+        };
+
+        function analyzePriority(task) {
+            const lower = task.toLowerCase();
+            if (highPriorityKeywords.some(kw => lower.includes(kw))) return 'high';
+            if (lowPriorityKeywords.some(kw => lower.includes(kw))) return 'low';
+            return 'medium';
+        }
+
+        function estimateDuration(task) {
+            const lower = task.toLowerCase();
+            for (const [keyword, duration] of Object.entries(durationKeywords)) {
+                if (lower.includes(keyword)) return duration;
+            }
+            return 45; // По умолчанию 45 минут
+        }
+
+        function formatDuration(minutes) {
+            if (minutes >= 60) {
+                const hours = Math.floor(minutes / 60);
+                const mins = minutes % 60;
+                return mins > 0 ? `${hours} ч ${mins} мин` : `${hours} ч`;
+            }
+            return `${minutes} мин`;
+        }
+
+        function formatTime(hours, minutes) {
+            return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+        }
+
+        function getPriorityLabel(priority) {
+            const labels = { high: 'Высокий', medium: 'Средний', low: 'Низкий' };
+            return labels[priority];
+        }
+
+        function generateSchedule(tasks) {
+            // Анализируем задачи
+            const analyzed = tasks.map(task => ({
+                name: task,
+                priority: analyzePriority(task),
+                duration: estimateDuration(task)
+            }));
+
+            // Сортируем: высокий приоритет → средний → низкий
+            const priorityOrder = { high: 0, medium: 1, low: 2 };
+            analyzed.sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
+
+            // Распределяем по времени начиная с 9:00
+            let currentHour = 9;
+            let currentMinute = 0;
+
+            return analyzed.map(task => {
+                const startTime = formatTime(currentHour, currentMinute);
+
+                // Добавляем длительность
+                currentMinute += task.duration;
+                while (currentMinute >= 60) {
+                    currentMinute -= 60;
+                    currentHour++;
+                }
+
+                // Добавляем перерыв 15 минут между задачами
+                currentMinute += 15;
+                if (currentMinute >= 60) {
+                    currentMinute -= 60;
+                    currentHour++;
+                }
+
+                return {
+                    ...task,
+                    startTime
+                };
+            });
+        }
+
+        function renderSchedule(schedule) {
+            scheduleList.innerHTML = schedule.map((item, index) => `
+                <div class="schedule-item" style="animation-delay: ${index * 0.1}s">
+                    <span class="schedule-time">${item.startTime}</span>
+                    <div class="schedule-content">
+                        <div class="schedule-task-name">${item.name}</div>
+                        <div class="schedule-meta">
+                            <span>${formatDuration(item.duration)}</span>
+                            <span class="priority-badge priority-${item.priority}">${getPriorityLabel(item.priority)}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        generateBtn.addEventListener('click', async () => {
+            const text = taskInput.value.trim();
+            if (!text) return;
+
+            const tasks = text.split('\n').map(t => t.trim()).filter(t => t.length > 0);
+            if (tasks.length === 0) return;
+
+            // Показываем загрузку
+            generateBtn.classList.add('loading');
+            generateBtn.disabled = true;
+
+            // Имитируем "обработку AI"
+            await new Promise(resolve => setTimeout(resolve, 1200));
+
+            // Генерируем расписание
+            const schedule = generateSchedule(tasks);
+
+            // Показываем результат
+            resultEmpty.style.display = 'none';
+            scheduleList.classList.add('active');
+            renderSchedule(schedule);
+
+            // Убираем загрузку
+            generateBtn.classList.remove('loading');
+            generateBtn.disabled = false;
+            generateBtn.textContent = 'Обновить план';
+
+            // Показываем кнопку сброса
+            resetBtn.classList.add('visible');
+        });
+
+        resetBtn.addEventListener('click', () => {
+            // Очищаем поле ввода
+            taskInput.value = '';
+
+            // Скрываем результат
+            scheduleList.classList.remove('active');
+            scheduleList.innerHTML = '';
+            resultEmpty.style.display = 'flex';
+
+            // Возвращаем кнопки в начальное состояние
+            generateBtn.textContent = 'Создать план дня';
+            resetBtn.classList.remove('visible');
+
+            // Фокус на поле ввода
+            taskInput.focus();
+        });
+    </script>
+</body>
+</html>
